@@ -1,0 +1,19 @@
+# Grasp sampling on every object of a dataset split, with a trained session.
+defaults:
+  - base/common
+  - _self_
+  - sampler: null              # sampler=<name> (configs/sampler/); null: the session's model.sampler
+
+_target_: lib_wkspace.test.TestWorkspace
+ckpt: ???                      # runs-dir/<sess>/checkpoints/<ckpt>.pth; <sess>/config.yaml defines the model
+sampler: null
+nsteps: 1                      # number of sampling steps; replaces the sampler's nsteps
+num_samples: 100               # grasps per object
+seed: 0                        # python/numpy/torch seed (null: unseeded) of the sampling noise and
+                               # of the dataset draws (point-cloud subsample, gt grasps)
+split: test                    # train | val: the session's split file; test: test_split_fp
+test_split_fp: data-splits/curated-test.yml
+data_dir: data-dir             # machine-specific; replaces the session's dataset.data_dir
+warmup_iters: 10
+desc: ""                       # extra tag in the output dir name
+out_dir: tests-dir             # writes <out_dir>/<split>-split/<sess>/<ckpt>[-desc]-<split>split-<sampler>-seed<seed>

@@ -1,0 +1,17 @@
+# RMF trained on partial point clouds rendered from random views; differences from train_rmf.
+defaults:
+  - train_rmf
+  - _self_
+
+desc: rmf_partial
+
+dataset:
+  partial: true
+
+train:
+  loader:
+    num_workers: 20
+
+val:
+  loader:
+    num_workers: 20

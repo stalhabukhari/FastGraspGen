@@ -1,0 +1,6 @@
+# Dataset statistics of the train/val and test splits; prints only, writes nothing.
+defaults:
+  - base/data
+  - _self_
+
+_target_: lib_wkspace.data_summary.data_summary

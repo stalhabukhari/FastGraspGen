@@ -1,0 +1,17 @@
+# Grasp sampling on a frozen partial point-cloud dataset (python data.py -cn create_ds_partial).
+defaults:
+  - base/common
+  - _self_
+  - sampler: null              # sampler=<name> (configs/sampler/); null: the session's model.sampler
+
+_target_: lib_wkspace.test.TestPartialWorkspace
+ckpt: ???                      # runs-dir/<sess>/checkpoints/<ckpt>.pth; <sess>/config.yaml defines the model
+pc_dir: ???                    # one dataset seed of create_ds_partial, e.g. data-partial/0
+sampler: null
+nsteps: 1                      # number of sampling steps; replaces the sampler's nsteps
+num_samples: 100               # grasps per object
+seed: 0                        # python/numpy/torch seed (null: unseeded) of the sampling noise
+data_dir: data-dir             # meshes for the mesh checks
+warmup_iters: 10
+desc: ""                       # extra tag in the output dir name
+out_dir: tests-dir/partial     # writes <out_dir>/<dataset seed>/<sess>/<ckpt>[-desc]-<sampler>-seed<seed>

@@ -1,0 +1,24 @@
+# @package _global_
+# Keys shared by the dataset tasks of data.py: data_curate, data_prep, data_summary.
+defaults:
+  - /base/common
+  - _self_
+
+data_dir: data-dir
+classes:                       # object categories (data_curate, data_prep)
+  - Book
+  - Bottle
+  - Bowl
+  - Cap
+  - CellPhone
+  - Cup
+  - Hammer
+  - Mug
+  - Scissors
+  - Shampoo
+val_prop: 0.1                  # data_curate: proportion of instances per category for validation
+test: false                    # data_curate: curate test data (without splits) into curated-test.yml
+seed: 123                      # data_curate: seed of the python random module for the split
+npts: 10000                    # data_prep: points sampled per mesh
+split_fp: data-splits/splitted.yml            # data_summary: train/val split
+test_split_fp: data-splits/curated-test.yml   # data_summary: held-out test split

@@ -1,0 +1,30 @@
+# @package _global_
+# Run options shared by the training configs. Hydra creates the session dir
+# <runs_dir>/<datetime>_<desc>; TrainWorkspace writes checkpoints, renders,
+# tensorboard logs and the resolved config.yaml (read by the test scripts) into it.
+defaults:
+  - /base/common
+  - _self_
+
+_target_: lib_wkspace.train.TrainWorkspace
+desc: ???                # session name suffix; set by each training config
+runs_dir: runs-dir
+resume_sess: null        # runs-dir/<sess>: continue from its latest checkpoint, in a new session
+mp_spawn: false          # torch.multiprocessing start method "spawn" for the data loaders
+seed: 0                  # python/numpy/torch seed (null: unseeded); data-loader workers derive theirs from it
+device: cuda:0
+
+training:
+  # per-epoch metric that selects ckpt_best; an eval/ (render eval) metric needs
+  # epoch_save_period to be a multiple of render_save_period; without validation,
+  # the /train metrics stand in for the /val ones
+  ckpt_metric: eval/valid_rate/val
+  ckpt_mode: max         # max | min (e.g. for loss/val)
+
+hydra:
+  output_subdir: .hydra  # composed config and CLI overrides of the run
+  run:
+    dir: ${runs_dir}/${now:%Y-%m-%d_%H-%M-%S}_${desc}
+  sweep:
+    dir: ${runs_dir}/multirun_${now:%Y-%m-%d_%H-%M-%S}_${desc}
+    subdir: ${now:%Y-%m-%d_%H-%M-%S}_${desc}_${hydra.job.num}

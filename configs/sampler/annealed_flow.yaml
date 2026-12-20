@@ -1,0 +1,9 @@
+# Flow-map steps on a front-loaded time grid: large steps early, small near t_max.
+_target_: lib_nn.rmf.samplers.sample_annealed_flow
+_partial_: true
+nsteps: 1
+t_min: 0.0
+t_max: 1.0
+schedule: quadratic          # quadratic | exponential
+rate: 3.0                    # decay rate of the exponential schedule
+refine_step: false

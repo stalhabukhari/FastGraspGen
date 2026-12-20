@@ -1,0 +1,14 @@
+# Re-run the training-time render eval (EMD, valid rate, renders) on a checkpoint.
+defaults:
+  - base/common
+  - _self_
+  - sampler: null              # sampler=<name> (configs/sampler/); null: the session's model.sampler
+
+_target_: lib_wkspace.val.ValWorkspace
+ckpt: ???                      # runs-dir/<sess>/checkpoints/<ckpt>.pth; <sess>/config.yaml defines the model
+sampler: null
+nsteps: [null, 1, 20]          # one eval per entry; null: the sampler's nsteps
+split: val                     # train | val
+idxs: null                     # dataset indices to render; null: the session's <split>.render_idxs
+data_dir: data-dir             # machine-specific; replaces the session's dataset.data_dir
+out_dir: renders               # renders

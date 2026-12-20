@@ -1,0 +1,6 @@
+# Grasp files of the classes into data-splits/curated[-test].yml, and the train/val split.
+defaults:
+  - base/data
+  - _self_
+
+_target_: lib_wkspace.data.data_curate

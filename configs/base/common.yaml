@@ -1,0 +1,9 @@
+# @package _global_
+# Hydra settings shared by all scripts: no output dir, no log files.
+defaults:
+  - override /hydra/job_logging: none
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

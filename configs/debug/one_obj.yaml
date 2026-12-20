@@ -1,0 +1,17 @@
+# @package _global_
+# Quick single-object training (object 500 for training and rendering, no validation):
+#   python train.py +debug=one_obj
+train:
+  dataset:
+    one_obj: true
+  loader:
+    num_workers: 2
+  render_idxs: [500]
+
+val:
+  do: false
+  loader:
+    num_workers: 2
+
+training:
+  epochs: 1000

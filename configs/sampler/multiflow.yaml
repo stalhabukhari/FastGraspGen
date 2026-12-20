@@ -1,0 +1,6 @@
+# Flow-map steps on a uniform time grid (model.forward_flow per sub-interval).
+_target_: lib_nn.rmf.samplers.sample_multiflow
+_partial_: true
+nsteps: 1
+t_min: 0.0
+t_max: 1.0

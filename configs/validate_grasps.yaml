@@ -1,0 +1,10 @@
+# Mesh-based validation of saved grasp files.
+defaults:
+  - base/common
+  - _self_
+
+_target_: lib_wkspace.test.validate_grasps
+fp: null                      # a single grasp file
+dir: null                      # a directory of *-grasp-gt.npy files
+data_dir: data-dir
+headless: false                # no visualization

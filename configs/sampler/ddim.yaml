@@ -1,0 +1,7 @@
+# DDIM-like endpoint prediction; for nsteps > 1 the last step is a 1-step refinement.
+_target_: lib_nn.rmf.samplers.sample_ddim_auto_refine
+_partial_: true
+nsteps: 1
+t_min: 0.0
+t_max: 1.0
+t_schedule: uniform          # uniform | exp

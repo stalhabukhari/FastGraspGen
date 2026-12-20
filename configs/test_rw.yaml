@@ -1,0 +1,15 @@
+# Grasp sampling on an arbitrary object point cloud; writes <object_pc>.rmf.grasps.npy.
+defaults:
+  - base/common
+  - _self_
+  - sampler: null              # sampler=<name> (configs/sampler/); null: the session's model.sampler
+
+_target_: lib_wkspace.rw.TestRwWorkspace
+ckpt: ???                      # runs-dir/<sess>/checkpoints/<ckpt>.pth; <sess>/config.yaml defines the model
+object_pc: ???                 # .npy (N x 3), or any point cloud format Open3D reads
+sampler: null
+nsteps: 1                      # number of sampling steps; replaces the sampler's nsteps
+num_samples: 100
+seed: 0                        # python/numpy/torch seed (null: unseeded) of the sampling noise
+warmup_iters: 100
+debug: false                   # mesh checks against a ball-pivoting mesh + live visualization

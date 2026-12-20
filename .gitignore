@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg
+*.egg-info
+.vscode
+.pixi
+data-dir
+runs-dir
+tests-dir
+data-partial
+renders
+multirun

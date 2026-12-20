@@ -1,0 +1,6 @@
+# Mesh-sampled point clouds and SDFs of the classes as numpy, written into data_dir.
+defaults:
+  - base/data
+  - _self_
+
+_target_: lib_wkspace.data.data_prep

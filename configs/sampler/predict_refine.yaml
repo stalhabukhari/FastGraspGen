@@ -1,0 +1,8 @@
+# One large prediction step, then refinement steps that shrink by `decay`.
+_target_: lib_nn.rmf.samplers.sample_predict_refine
+_partial_: true
+nsteps: 1
+t_min: 0.0
+t_max: 1.0
+decay: 0.5                   # remaining-gap contraction per refinement step, in (0, 1)
+refine_step: false

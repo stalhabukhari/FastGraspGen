@@ -1,0 +1,131 @@
+# Riemannian Mean Flow (RMF) on SE(3).
+defaults:
+  - base/train
+  - sampler@model.sampler: multiflow
+  - _self_
+
+desc: rmf
+
+training:
+  epochs: 9000
+  epoch_save_period: 100
+  render_save_period: 100
+  eval_nsteps: [null, 1, 20]   # sampling steps of the render eval; null: model.sampler.nsteps
+  ckpt_metric: eval/valid_rate_1step/val   # 1-step valid rate, as test.yaml samples (nsteps: 1)
+  lr_per_group:                # model submodule -> lr; the order of the optimizer's param groups
+    vision_encoder: 0.0001
+    feat_net: 0.0001
+    feat2grasp_mlp: 0.0001
+
+optimizer:
+  _target_: torch.optim.Adam
+  _partial_: true              # called with the param groups of training.lr_per_group
+  amsgrad: false
+
+dataset:                       # kwargs shared by train and val; per-split ones in train/val.dataset
+  _target_: lib_data.dataset_acronym.AcronymPcSdfDataset
+  data_dir: data-dir
+  split_fp: data-splits/splitted.yml
+  num_grasps: 200
+  num_pts: 1024
+  num_pts_dist: 1024
+  data_scale: 8
+
+train:
+  dataset:
+    split: train
+    aug_rotation: true
+  loader:
+    batch_size: 2
+    num_workers: 11
+    shuffle: true
+    drop_last: true
+    pin_memory: true
+  render_idxs: [0, 40, 80]
+
+val:
+  do: true
+  dataset:
+    split: val
+    aug_rotation: false
+  loader:
+    batch_size: 2
+    num_workers: 11
+    shuffle: false
+    drop_last: true
+    pin_memory: true
+  render_idxs: [0, 10]
+
+model:
+  _target_: lib_nn.rmf.model.MetaVnnRMFSe3
+  _convert_: all
+  device: ${device}
+  norm_t_bound: null           # e.g. 0.3 to normalize translation to [-1, 1]
+  # vision_encoder before feat_net: Hydra builds the sub-modules in key order (weight init)
+  vision_encoder:
+    _target_: lib_nn.common.vnn.pointnet.VNNPointnet2
+    out_features: ${model.feat_net.latent_size}
+    device: ${device}
+  feat_net:
+    _target_: lib_nn.rmf.feature_net.MeanFlowFeatureEncoder
+    dims: [512, 512, 512, 512, 512, 512, 512, 512]
+    in_dim: 3
+    enc_dim: 132
+    enc_dim_t: 132
+    out_dim: 64
+    latent_size: 132
+    latent_in: [4]
+    norm_layers: [0, 1, 2, 3, 4, 5, 6]
+    use_tanh: true
+    weight_norm: true
+    activation: "relu"
+    dropout: [0, 1, 2, 3, 4, 5, 6]
+    dropout_prob: 0.2
+    latent_dropout_prob: 0.2     # dropout on the object latent
+  feat2grasp_mlp:
+    # Endpoint prediction head: 9D rotation (SVD) + 3D translation
+    _target_: lib_nn.common.model.build_feat2grasp_mlp
+    _partial_: true            # in_dim = points.n_points * feat_net.out_dim, set by the model
+    hidden_dim: [512, 512]
+    out_dim: 12
+    activation: "silu"
+  points:
+    # uniformly sampled gripper points that represent a grasp pose
+    n_points: 30
+    loc: [0.0, 0.0, 0.5]
+    scale: [0.7, 0.5, 0.7]
+  sampler:                     # configs/sampler/multiflow.yaml
+    nsteps: 10                 # 1 = single-shot; increase for iterative refinement
+  loss:
+    # --- flow matching objective ---
+    fm_time_sampler_fn: "mixture"
+    fm_time_min: 0.01
+    fm_time_max: 1.0
+    fm_time_div_clip: 0.1        # FM divisor max(1-t, clip): bounds 1/(1-t) by 1/clip
+    fm_loss_clamp: null          # e.g. 5.0: caps each batch-mean term (t, R); 0 grad once capped
+    fm_loss_weight: 1.0
+    fm_tran_loss_weight: 1.0
+    fm_rot_loss_weight: 1.0
+    fm_loss_norm_type: "l1"
+    fm_tran_scale: 1.0
+    # --- semigroup objective ---
+    sg_time_sampler_fn: "interval_length_first_midpoint"
+    sg_time_min: 0.01            # sg t and s are scaled by (1 - sg_time_min); min_t of "ordered"
+    sg_time_max: 1.0             # max_t of the "ordered" sampler only
+    sg_alpha: 1.5
+    sg_beta: 1.5
+    sg_min_length: 0.01
+    sg_bias_with_mixture: false
+    sg_time_div_clip: 0.1        # SG residuals are scaled by (1-s)/max(1-s, clip)
+    sg_loss_clamp: null          # as fm_loss_clamp
+    sg_loss_weight: 1.0
+    sg_tran_loss_weight: 1.0
+    sg_rot_loss_weight: 1.0
+    sg_loss_norm_type: "l1"
+    sg_tran_scale: 1.0
+    sg_loss_schedule:            # null: fixed sg_loss_weight
+      range: [0.0, 1.0]
+      epoch0: 0
+      epochs: 1000
+    # --- auxiliary losses ---
+    sdf_loss_weight: 2.0         # auxiliary SDF reconstruction; 0 disables it

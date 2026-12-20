@@ -1,0 +1,12 @@
+# Materialize seeded partial point clouds of a split: <out_dir>/<seed>/.
+defaults:
+  - base/common
+  - _self_
+
+_target_: lib_wkspace.data.create_ds_partial
+sess_dir: ???                  # runs-dir/<sess>; its config.yaml sets the dataset parameters
+seeds: ???                     # e.g. [0, 1, 2]
+split: test                    # train | val: the session's split file; test: test_split_fp
+test_split_fp: data-splits/curated-test.yml
+data_dir: data-dir             # machine-specific; replaces the session's dataset.data_dir
+out_dir: data-partial
